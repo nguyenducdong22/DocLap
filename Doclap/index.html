@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30-04</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      height: 200vh;
+      overflow-x: hidden;
+      cursor: pointer;
+    }
+
+    .image-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+    }
+
+    .image-background video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 1s ease-in-out;
+    }
+
+    #bg-video2 {
+      opacity: 1;
+      z-index: -2;
+    }
+
+    #bg-video {
+      opacity: 0;
+      z-index: -3;
+    }
+
+    .tank-container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .moving-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 110%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      animation: moveImage 10s linear forwards;
+      animation-delay: -0.2s;
+    }
+
+    .tank {
+      position: absolute;
+      bottom: 20px;
+      width: 100px;
+      height: 100px;
+      background-size: cover;
+      background-image: url('./tank2.png');
+      animation: moveTank 10s linear forwards, changeImage 1s steps(4) infinite;
+    }
+
+    @keyframes moveTank {
+      0% {
+        left: -150px;
+      }
+
+      100% {
+        left: 100%;
+      }
+    }
+
+    @keyframes moveImage {
+      0% {
+        left: -150px;
+      }
+
+      100% {
+        left: 100%;
+      }
+    }
+
+    @keyframes changeImage {
+      0% {
+        background-image: url('./tank2.png');
+      }
+
+      25% {
+        background-image: url('./tank1.png');
+      }
+
+      50% {
+        background-image: url('./tank2.png');
+      }
+
+      75% {
+        background-image: url('./tank1.png');
+      }
+
+      100% {
+        background-image: url('./tank2.png');
+      }
+    }
+
+    .led-board {
+      display: grid;
+      grid-template-columns: repeat(50, 1fr);
+      grid-template-rows: repeat(20, 1fr);
+      gap: 1px;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://s3.cloud.cmctelecom.vn/tinhte2/2020/05/5007015_chien_tranh_viet_nam-04.jpg');
+      padding: 5px;
+      position: relative;
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+      background-position: center;
+    }
+
+    .led-cell {
+      background-color: #2c2c2c62;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Nhạc nền -->
+  <audio id="song" loop>
+    <source src="Để Cho đất Nước Yên Vui Từ Đó x Khát Vọng Tuổi Trẻ ( Remix )  Nhạc Tik Tok Bộ Đội Mới Nhất 2025 - Bim Sound.mp3" type="audio/mpeg" />
+    Trình duyệt của bạn không hỗ trợ audio.
+  </audio>
+
+  <!-- Video nền -->
+  <div class="image-background">
+    <video id="bg-video2" muted>
+      <source src="iLoveTik.com_TikTok_Media_001_b0cd4338bd1f04894ff134ce201c9711.mp4" type="video/mp4" />
+    </video>
+
+    <video id="bg-video" muted>
+      <source src="https://template.canva.com/EAF_1wlg4GU/2/document_1440w-iE-AMTRxaYg.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- Tank và LED -->
+  <div class="tank-container">
+    <div class="moving-image">
+      <div class="led-board" id="led-board"></div>
+    </div>
+    <div class="tank" id="tank"></div>
+  </div>
+
+  <script>
+    const song = document.getElementById('song');
+    const video1 = document.getElementById('bg-video');
+    const video2 = document.getElementById('bg-video2');
+    const tank = document.getElementById('tank');
+
+    let started = false;
+    let video1PlayCount = 0;
+
+    // Theo dõi vị trí của tank
+    function checkTankPosition() {
+      const tankRect = tank.getBoundingClientRect();
+      const screenWidth = window.innerWidth;
+
+      if (!started && tankRect.left > screenWidth / 3) {
+        started = true;
+        video2.play();
+        song.play().catch(() => {
+          console.warn("Trình duyệt chặn phát nhạc.");
+        });
+      }
+
+      if (!started) {
+        requestAnimationFrame(checkTankPosition);
+      }
+    }
+
+    requestAnimationFrame(checkTankPosition);
+
+    // Khi video2 kết thúc -> chuyển sang video1
+    video2.addEventListener('ended', () => {
+      video2.style.opacity = 0;
+      video1.style.opacity = 1;
+      video1.play();
+    });
+
+    // Video1 phát 2 lần rồi dừng
+    video1.addEventListener('ended', () => {
+      video1PlayCount++;
+      if (video1PlayCount < 2) {
+        video1.currentTime = 0;
+        video1.play();
+      } else {
+        video1.style.opacity = 0;
+      }
+    });
+  </script>
+</body>
+
+</html>
